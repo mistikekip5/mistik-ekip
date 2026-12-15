@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Yönetici</title>
+<style>body{font:16px system-ui;max-width:640px;margin:0 auto;padding:16px}.c{border:1px solid #8886;border-radius:12px;padding:10px;margin:8px 0}button,input{font:inherit;padding:8px 12px;margin:4px 4px 4px 0}</style></head><body>
+<h1>Onay bekleyenler</h1><input id="t" type="password" placeholder="Yönetici şifresi"><button id="b">Getir</button><div id="m"></div><div id="l"></div>
+<script>
+const AB=["güç","zeka","çeviklik","karizma","doğaüstü"],K={K:"kurgusal",M:"mitolojik",T:"tarihî"};
+const $=s=>document.querySelector(s);
+const H=()=>({"x-admin":$("#t").value,"content-type":"application/json"});
+async function load(){const l=$("#l");l.textContent="";$("#m").textContent="";
+ const r=await fetch("/api/admin",{headers:H()});if(!r.ok){$("#m").textContent="Şifre yanlış.";return}
+ const j=await r.json();if(!j.length)$("#m").textContent="Bekleyen yok.";
+ j.forEach(c=>{const d=document.createElement("div");d.className="c";const a=JSON.parse(c.abil);
+  const b=document.createElement("b");b.textContent=c.name;d.append(b,document.createElement("br"));
+  d.append(K[c.kind]+" · "+c.origin+" · çağ "+c.era+" · "+AB.map((n,i)=>n+" "+a[i]).join(", "),document.createElement("br"),c.descr+" ("+c.wid+")",document.createElement("br"));
+  for(const[act,t]of[["approve","Onayla"],["reject","Reddet"]]){const x=document.createElement("button");x.textContent=t;x.onclick=async()=>{await fetch("/api/admin",{method:"POST",headers:H(),body:JSON.stringify({id:c.id,action:act})});load()};d.append(x)}
+  l.append(d)})}
+$("#b").onclick=load;
+</script></body></html>
