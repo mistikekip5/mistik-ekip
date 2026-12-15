@@ -1,0 +1,17 @@
+{
+  "name": "mistik-ekip",
+  "main": "src/index.js",
+  "compatibility_date": "2025-11-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mistik-ekip-db",
+      "database_id": "af5e94d8-f2a9-4004-a9a4-8ab470a46f3e"
+    }
+  ]
+}
