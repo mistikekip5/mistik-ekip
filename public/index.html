@@ -50,7 +50,7 @@ footer{color:var(--mute);font-size:.8rem;text-align:center;margin-top:28px}
 <small>Öneriler onaydan sonra herkesin listesine girer. Yaşayan gerçek kişiler kabul edilmez.</small></details></div>
 
 <div class="card"><h2>3. Göreve çık</h2>
-<div class="row"><button id="go" disabled>Rastgele işe gir</button></div><div id="res"></div></div>
+<div class="row"><button id="go" disabled>Ekibi göreve gönder</button></div><small>Aynı ekip hep aynı işe girer. Ekipten bir karakteri değiştirirsen yeni bir iş gelir.</small><div id="res"></div></div>
 <footer>Hiçbir film, oyun veya şirketle bağlantılı değildir. Eğlence amaçlıdır; 12+ içerik.</footer>
 </main>
 <script>
@@ -110,86 +110,86 @@ const BASE=[
 ["Pikachu","K",[25,30,80,50,60],"Cep canavarı",4,"Elektrik yüklü sarı yaratık."],
 ["Ejderha Smaug","K",[95,60,35,45,85],"Orta Dünya",2,"Hazine bekleyen ateş ejderi."]];
 // ad;zorluk;aranan yetenekler;mistik iş
-const JOBS=`Bal hırsızı;25;çz;0
-Pazarda kaybolan çocuğu bulma;22;kz;0
-Köy düğününde müzisyen krizi çözme;20;k;0
-Konuşan kediyi evine götürme;25;kç;1
-Aşırı büyük pastayı zamanında teslim etme;22;gç;0
-Kayıp çayı pazarda bulma;28;kz;0
-Şehir şenliğinde yarışmayı kazanma;30;çk;0
-Bahçedeki korkuluğu konuşturma;18;dk;1
-Komşunun uçurtmasını çatıdan indirme;15;çg;0
-Küçük bir bilmeceyi çözme;20;z;0
-Malikânede cinayet çözme;52;zk;0
-Sahte hazine haritasını çözme;40;z;0
-Yaşlı kütüphanecinin lanetini kaldırma;50;dz;1
-Orman ruhlarıyla barış görüşmesi;55;kd;1
-Dev kar adamından kasabayı kurtarma;45;gç;0
-Gizemli sirkin kayıp cambazını arama;50;çz;0
-Taş köprüdeki bilmece bekçisini geçme;35;z;1
-Gece trenindeki sahte kontrolörü yakalama;42;zç;0
-Terk edilmiş feneri yeniden yakma;38;gd;1
-Kayıp ozanın şarkısını bulma;36;kz;0
-Cadılar pazarında dönüşmüş sebzeleri ayırma;44;dz;1
-Eski bir kalenin gizli odasını açma;48;zç;0
-Kasabanın su kaynağını kurtarma;46;gz;0
-Bozulan saat kulesini çalıştırma;40;zç;0
-Huysuz devi nazikçe ikna etme;52;kg;1
-Rüzgâr değirmenini lanetten kurtarma;54;dg;1
-Bataklık perisinden yol hakkı alma;50;kd;1
-Kayıp kervanı çölde bulma;55;zg;0
-Köy meydanındaki heykeli canlandırma;47;dk;1
-Büyük balıkçı yarışmasını kazanma;33;çz;0
-Yağmur yağdıran dansı öğrenme;41;kd;1
-Hırsız kargayı yakalama;34;ç;0
-Mahalle tiyatrosunu kurtarma;39;kz;0
-Orman yangınını durdurma;53;gç;0
-Zehirli sisi dağıtma;49;dz;1
-Kayıp elmas gerdanlığı bulma;51;zk;0
-Sihirli aynanın şaşkınlığını giderme;45;dz;1
-Eski bir şarkının sözlerini çözme;43;zk;0
-Kar fırtınasında yolcuları kurtarma;55;gç;0
-Misafir odasına yerleşen hayaleti kovma;47;dk;1
-Hayalet banka soygunu;70;çzd;1
-Kayıp ejderha yumurtasını bulma;65;gd;1
-Bulutların üstündeki kaleyi koruma;70;gd;1
-Kayıp gölgeyi geri getirme;62;dk;1
-Zamanı donmuş şehri çözme;68;zd;1
-Gizli yer altı şehrinin haritasını çıkarma;60;zç;0
-Dev örümceğin mağarasından anahtar alma;64;gç;0
-Lanetli sirkin büyüsünü bozma;66;dk;1
-Savaşan iki krallığı barıştırma;72;kz;0
-Yıldız tozu hırsızını yakalama;63;çd;1
-Zehirli bir turnuvayı çözme;58;zk;0
-Sis içindeki gemiyi kurtarma;67;gç;0
-Aynalar labirentinden çıkma;61;zç;0
-Kayıp kralın tacını bulma;65;zk;0
-Hortlak köyüne huzur getirme;69;dg;1
-Uçan adanın yönünü düzeltme;71;zd;1
-Çöl kalesinin kapısını açma;59;gz;0
-Dev ejderle pazarlık yapma;74;kd;1
-Gece yarısı pazarında nadir kitabı alma;57;zk;1
-Buz sarayından ateş çiçeği çalma;70;çd;1
-Yer altı nehrinde tekneyle geçme;62;gç;0
-Efsanevi kılıcı taştan çıkarma;66;gk;1
-Kayıp denizcileri kurtarma;64;gz;0
-Büyülü ormanda yolunu bulma;60;zd;1
-Kutup üssündeki sinyali çözme;68;zç;0
-Sahte krala tahtı bıraktırma;73;kz;0
-Taş kesilmiş köylüleri çözme;72;dg;1
-Dev robotu durdurma;69;gz;0
-Rüya tüccarının çaldığı rüyaları geri alma;82;dzk;1
-Gökyüzünden düşen yıldızı geri koyma;85;dg;1
-Zaman döngüsünü kırma;88;zd;1
-Batık şehre inip mührü çıkarma;84;gzd;1
-Yedi kapılı kaleyi tek gecede geçme;86;gçz;0
-Karanlık tanrıyı uyutma;92;dk;1
-Dünyayı saran sisi dağıtma;90;dgz;1
-Efsanevi satranç turnuvasını kazanma;78;zk;0
-Çöken gökyüzü köprüsünü onarma;87;gz;1
-Dört mevsimi geri getirme;89;dkz;1
-Sonsuz labirentin kalbine ulaşma;91;zçd;1
-Devler çağının son savaşını önleme;95;gkz;1`.split("\n").map(l=>{const[n,d,t,m]=l.split(";");return{n,d:+d,t:[...t].map(x=>LT.indexOf(x)),m:+m}});
+const JOBS=`Bal hırsızı;25;çz;0;Arıcının kovanlarındaki bal her sabah azalıyor ve suçlu kimse bilmiyor.
+Pazarda kaybolan çocuğu bulma;22;kz;0;Kalabalık pazarda bir çocuk annesinin elinden kurtulup kayboldu.
+Köy düğününde müzisyen krizi çözme;20;k;0;Düğüne saatler kala davulcu ile zurnacı küstü, çalgı lazım.
+Konuşan kediyi evine götürme;25;kç;1;Yolda bulunan kedi adresini söylüyor ama sürekli fikrini değiştiriyor.
+Aşırı büyük pastayı zamanında teslim etme;22;gç;0;Kasabanın en büyük pastası partiye gitmeli ama kapıdan geçmiyor.
+Kayıp çayı pazarda bulma;28;kz;0;Yaşlı bir çaycı efsanevi karışımının son paketini pazarda yitirdi.
+Şehir şenliğinde yarışmayı kazanma;30;çk;0;Şenliğin ödülü kocaman bir kupa ve sonsuz bedava börek, rakipler iddialı.
+Bahçedeki korkuluğu konuşturma;18;dk;1;Çiftçinin korkuluğu geceleri mırıldanıyor, gündüz ise susuyor.
+Komşunun uçurtmasını çatıdan indirme;15;çg;0;Rüzgâr komşunun uçurtmasını çatıya sıkıştırdı, merdiven de kayıp.
+Küçük bir bilmeceyi çözme;20;z;0;Mahalle çocukları kapıya bir bilmece yazdı, çözene baklava var.
+Malikânede cinayet çözme;52;zk;0;Eski malikânede akşam yemeğinde ev sahibi ölü bulundu, her konuğun bir sırrı var.
+Sahte hazine haritasını çözme;40;z;0;Eski bir sandıktan çıkan haritada iki yer adı aynı yazılmış, bir şey ters.
+Yaşlı kütüphanecinin lanetini kaldırma;50;dz;1;Kütüphaneci yasak bir kitabı açınca lanetlendi, artık hep kafiyeli konuşuyor.
+Orman ruhlarıyla barış görüşmesi;55;kd;1;Köylüler ağaç kesince orman ruhları küstü, köye geceleri garip sesler geliyor.
+Dev kar adamından kasabayı kurtarma;45;gç;0;Dağdan inen dev kar adamı kasabanın kar küreme makinesini oyuncak sandı.
+Gizemli sirkin kayıp cambazını arama;50;çz;0;Gösteriden önce ipteki cambaz kayboldu, çadırda sadece ayakkabısı kaldı.
+Taş köprüdeki bilmece bekçisini geçme;35;z;1;Taş bekçi köprüyü geçenlere bilmece soruyor, yanlış cevap verenler geri dönüyor.
+Gece trenindeki sahte kontrolörü yakalama;42;zç;0;Gece trenindeki kontrolör fazladan para topluyor, gerçeği bagaj vagonunda bağlı.
+Terk edilmiş feneri yeniden yakma;38;gd;1;Kıyıdaki fener yıllardır yanmıyor, gemiler yolunu şaşırıyor.
+Kayıp ozanın şarkısını bulma;36;kz;0;Ünlü bir ozanın son şarkısı kayboldu, sözleri sadece birkaç yaşlının aklında.
+Cadılar pazarında dönüşmüş sebzeleri ayırma;44;dz;1;Cadılar pazarında büyü kazası oldu, sebzelerin yarısı kurbağa gibi zıplıyor.
+Eski bir kalenin gizli odasını açma;48;zç;0;Kalenin planında olmayan bir oda var, duvarın arkasından ses geliyor.
+Kasabanın su kaynağını kurtarma;46;gz;0;Kasabanın tek su kaynağı kuruyor, dağın yukarısında bir şey akışı engelliyor.
+Bozulan saat kulesini çalıştırma;40;zç;0;Saat kulesi her gün başka bir saati gösteriyor, okul ve fırın şaşkın.
+Huysuz devi nazikçe ikna etme;52;kg;1;Köy girişine oturan dev kimseyi geçirmiyor, aslında sadece ilgi istiyor.
+Rüzgâr değirmenini lanetten kurtarma;54;dg;1;Değirmenin kanatları ters dönüyor ve un tuhaf biçimde tatlı çıkıyor.
+Bataklık perisinden yol hakkı alma;50;kd;1;Bataklığı geçmek için peri hediye istiyor ama neyi sevdiği belli değil.
+Kayıp kervanı çölde bulma;55;zg;0;Kervan kum fırtınasından sonra haber vermedi, yükü değerli baharat.
+Köy meydanındaki heykeli canlandırma;47;dk;1;Meydandaki heykelin canlanması için eski bir tören gerekiyor, köylüler heykelin kızmasından çekiniyor.
+Büyük balıkçı yarışmasını kazanma;33;çz;0;Göldeki yarışmayı yıllardır aynı usta kazanıyor, bu yıl ödül çok büyük.
+Yağmur yağdıran dansı öğrenme;41;kd;1;Kuraklıktan bunalan köy yağmur dansını unuttu, notaları yarım kalmış.
+Hırsız kargayı yakalama;34;ç;0;Parlak ne varsa çalan karga bu kez belediye başkanının madalyasını aldı.
+Mahalle tiyatrosunu kurtarma;39;kz;0;Gösteriden bir gün önce başrol oyuncusu sesini kaybetti.
+Orman yangınını durdurma;53;gç;0;Kurak bir günde ormanda başlayan küçük ateş köye doğru ilerliyor.
+Zehirli sisi dağıtma;49;dz;1;Vadide mor bir sis birikiyor ve hayvanlar uyuşuyor, kaynağı bulunmalı.
+Kayıp elmas gerdanlığı bulma;51;zk;0;Saray balosunda prensesin elmas gerdanlığı kayboldu, davetliler birbirini suçluyor.
+Sihirli aynanın şaşkınlığını giderme;45;dz;1;Sihirli ayna herkese farklı ve saçma cevaplar veriyor.
+Eski bir şarkının sözlerini çözme;43;zk;0;Mezarlıkta bulunan nota defterinin sözleri bozulmuş, şarkının önemi bilinmiyor.
+Kar fırtınasında yolcuları kurtarma;55;gç;0;Dağ yolunda bir otobüs fırtınada mahsur kaldı, yolcular soğuktan çok açlıktan dertli.
+Misafir odasına yerleşen hayaleti kovma;47;dk;1;Misafir odasına yerleşen hayalet kendini evin sahibi sanıyor, aile çay bile içemiyor.
+Hayalet banka soygunu;70;çzd;1;Bir hayalet çete banka kasasındaki eski bir emanet peşinde, kimse ne istediklerini bilmiyor.
+Kayıp ejderha yumurtasını bulma;65;gd;1;Dağdaki ejderha yumurtasını kaybetti, bulunmazsa vadi için tehlike var.
+Bulutların üstündeki kaleyi koruma;70;gd;1;Bulutlar üstü kalenin alt kapısı açık kaldı, içindeki bulut hazinesi tehlikede.
+Kayıp gölgeyi geri getirme;62;dk;1;Bir sihirbazın gölgesi kaçıp şehirde dolaşıyor, gölgesiz sihirbaz gücünü yitiriyor.
+Zamanı donmuş şehri çözme;68;zd;1;Şehirde saatler öğlen durdu, insanlar donmuş gibi, sadece kuşlar hareket ediyor.
+Gizli yer altı şehrinin haritasını çıkarma;60;zç;0;Yer altında kimsenin görmediği bir şehir var, haritası kayıp tünelleri bulabilir.
+Dev örümceğin mağarasından anahtar alma;64;gç;0;Anahtar dev bir örümceğin mağarasında, örümcek aslında yalnızlıktan öfkeli.
+Lanetli sirkin büyüsünü bozma;66;dk;1;Lanetli sirk her gece yeni bir şehirde beliriyor ve seyircileri bırakmıyor.
+Savaşan iki krallığı barıştırma;72;kz;0;İki krallık bir koyunun sahibi yüzünden savaşın eşiğinde, ikisi de inatçı.
+Yıldız tozu hırsızını yakalama;63;çd;1;Gökten dökülen yıldız tozlarını biri topluyor, gökyüzü gün geçtikçe sönükleşiyor.
+Zehirli bir turnuvayı çözme;58;zk;0;Turnuvada rakiplerin birer birer hasta olması tesadüf değil, birinin gizli sebebi var.
+Sis içindeki gemiyi kurtarma;67;gç;0;Yoğun sis içinde bir yolcu gemisi rotasını kaybetti, kıyıya ulaşması için yardım lazım.
+Aynalar labirentinden çıkma;61;zç;0;Aynalardan yapılmış labirentte herkes kendi yansımasıyla kaybolmuş, çıkış tek bir aynada.
+Kayıp kralın tacını bulma;65;zk;0;Eski kralın tacı bir törende kayboldu, varis başkalarının gölgesinde kaldı.
+Hortlak köyüne huzur getirme;69;dg;1;Terk edilmiş köyde geceleri ışıklar yanıyor, eski sakinler huzur istiyor.
+Uçan adanın yönünü düzeltme;71;zd;1;Gökteki küçük ada her gün biraz yön değiştiriyor, sakinleri evlerinin nereye gittiğini bilmiyor.
+Çöl kalesinin kapısını açma;59;gz;0;Çöl kalesinin kapısı yüzyıllardır açılmadı, içindekini herkes merak ediyor.
+Dev ejderle pazarlık yapma;74;kd;1;Dev ejder şehirden vergi istiyor ama pazarlığa açık olduğu söyleniyor.
+Gece yarısı pazarında nadir kitabı alma;57;zk;1;Gece yarısı pazarında çok eski bir kitap satılıyor, satıcı sadece garip takaslar kabul ediyor.
+Buz sarayından ateş çiçeği çalma;70;çd;1;Buz sarayındaki tek ateş çiçeği bir iksir için gerekli, saray sahibi ona gözü gibi bakıyor.
+Yer altı nehrinde tekneyle geçme;62;gç;0;Dağın altındaki nehir karanlık ve dar, tekneyle geçiş ustalık istiyor.
+Efsanevi kılıcı taştan çıkarma;66;gk;1;Taşa saplanmış kılıç yıllardır kimseyi seçmedi, bu kez bir ekip bekliyor gibi.
+Kayıp denizcileri kurtarma;64;gz;0;Fırtınada bir balıkçı teknesi dönmedi, ailelerin umudu hâlâ sönmedi.
+Büyülü ormanda yolunu bulma;60;zd;1;Büyülü ormanda yollar sürekli yer değiştiriyor, yolu bulana orman hediye veriyormuş.
+Kutup üssündeki sinyali çözme;68;zç;0;Kutuptaki terk edilmiş üsten her gece aynı cümleyi tekrarlayan bir sinyal geliyor.
+Sahte krala tahtı bıraktırma;73;kz;0;Tahttaki kral gerçek varis değil gibi ama kimse yüksek sesle söylemeye cesaret edemiyor.
+Taş kesilmiş köylüleri çözme;72;dg;1;Bir sabah köyün yarısı taşa dönüşmüş uyandı, hâlâ nefes alıyorlar gibi.
+Dev robotu durdurma;69;gz;0;Eski bir fabrikadaki dev robot kendiliğinden çalıştı, kapatmanın yolu bulunamıyor.
+Rüya tüccarının çaldığı rüyaları geri alma;82;dzk;1;Rüya tüccarı şehrin tüm rüyalarını çaldı, insanlar sabahları neyi unuttuklarını bilmiyor.
+Gökyüzünden düşen yıldızı geri koyma;85;dg;1;Gökten düşen yıldız bir tarlaya indi ve ışığını yitiriyor, yerine konmazsa gece kararabilir.
+Zaman döngüsünü kırma;88;zd;1;Bir kasaba aynı günü tekrar tekrar yaşıyor ve bunu kimse fark etmiyor.
+Batık şehre inip mührü çıkarma;84;gzd;1;Deniz dibindeki eski bir şehirde bir mühür duruyor, açılırsa denizler çalkalanacak.
+Yedi kapılı kaleyi tek gecede geçme;86;gçz;0;Kalenin yedi kapısı tek gecede geçilmeli, her bekçinin başka bir bilmecesi var.
+Karanlık tanrıyı uyutma;92;dk;1;Yıllardır uyuyan karanlık tanrı rüyasında huzursuz, uyanırsa gece bitmeyecek.
+Dünyayı saran sisi dağıtma;90;dgz;1;Dünyanın her yerine aynı anda sis çöktü, kimse gün ışığını göremiyor.
+Efsanevi satranç turnuvasını kazanma;78;zk;0;Şampiyon yıllardır yenilmedi, bu yıl taşlar kendiliğinden hareket ediyor gibi.
+Çöken gökyüzü köprüsünü onarma;87;gz;1;Gökyüzü köprüsü çökmek üzere, iki dünya arasındaki tek bağlantı bu yol.
+Dört mevsimi geri getirme;89;dkz;1;Dört mevsim aynı anda kayboldu ve yılın günleri karıştı, her biri yerine konmalı.
+Sonsuz labirentin kalbine ulaşma;91;zçd;1;Sonsuz labirentin kalbinde yüzyıllardır saklı bir şey var, girenlerin çoğu çıkamıyor.
+Devler çağının son savaşını önleme;95;gkz;1;Devler çağının son savaşı yaklaşıyor, onu yalnızca bir ekip durdurabilir.`.split("\n").map(l=>{const[n,d,t,m,x]=l.split(";");return{n,d:+d,t:[...t].map(y=>LT.indexOf(y)),m:+m,x}});
 const BLOCK=["küfür","nazi","hitler","tecavüz","porno"];
 const $=s=>document.querySelector(s);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -248,21 +248,22 @@ function pair(a,b){
  return clamp((a.k!==b.k?25:0)+(a.o!==b.o?30:0)+Math.abs(a.e-b.e)*12+hash(key)%10,0,100);
 }
 const tier=d=>d<=30?0:d<=55?1:d<=75?2:3;
-function pickJob(){
- let r=Math.random()*100,t=0;for(;t<3;t++){if(r<TW[t])break;r-=TW[t]}
- const p=JOBS.filter(j=>tier(j.d)===t);return p[Math.floor(Math.random()*p.length)];
+function rngFrom(k){let a=hash(k)||1;return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
+function pickJob(rng){
+ let r=rng()*100,t=0;for(;t<3;t++){if(r<TW[t])break;r-=TW[t]}
+ const p=JOBS.filter(j=>tier(j.d)===t);return p[Math.floor(rng()*p.length)];
 }
 function bar(v,g){const b=el("div","bar");const i=el("i",g?"g2":"");i.style.width=v+"%";b.append(i);return b}
 
 $("#go").onclick=()=>{
- const res=$("#res");res.textContent="";const job=pickJob();
+ const res=$("#res");res.textContent="";const rng=rngFrom(team.map(c=>c.n).sort().join("|"));const job=pickJob(rng);
  const ps=[];for(let a=0;a<5;a++)for(let b=a+1;b<5;b++)ps.push({a:team[a],b:team[b],v:pair(team[a],team[b])});
  const mys=Math.round(ps.reduce((s,x)=>s+x.v,0)/ps.length);
  const sc=job.t.map(i=>{const v=team.map(c=>c.a[i]);return Math.round(0.6*Math.max(...v)+0.4*v.reduce((a,b)=>a+b,0)/5)});
  const js=sc.reduce((a,b)=>a+b,0)/sc.length;
- const luck=Math.random()*20-10;
+ const luck=rng()*20-10;
  const ch=Math.round(clamp(50+(js-job.d)*0.6+(job.m?(mys-50)*0.1:0)+luck,5,95));
- const j=el("div","job");j.append(el("b",null,"İş: "+job.n));
+ const j=el("div","job");j.append(el("b",null,"İş: "+job.n));if(job.x)j.append(el("div","mute",job.x));
  const meta=el("div");meta.append(el("span","tag",TIER[tier(job.d)]+" · zorluk "+job.d),el("span","tag",job.m?"mistik iş":"sıradan iş"));job.t.forEach((i,x)=>meta.append(el("span","tag",AB[i]+": ekip "+sc[x])));j.append(meta);
  res.append(j,el("div","big","%"+ch),el("div",null,"Tamamlama ihtimali"),bar(ch,1),el("div","big",String(mys)),el("div",null,"Ekip mistikliği (0-100)"),bar(mys,0));
  res.append(el("small",null,"Ekibin aranan yetenek ortalaması "+Math.round(js)+(job.m?", mistik iş etkisi "+((mys-50)*0.1).toFixed(1):"")+"."));
