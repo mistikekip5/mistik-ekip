@@ -51,6 +51,7 @@ footer{color:var(--mute);font-size:.8rem;text-align:center;margin-top:28px}
 
 <div class="card"><h2>3. Göreve çık</h2>
 <div class="row"><button id="go" disabled>Ekibi göreve gönder</button></div><small>Aynı ekip hep aynı işe girer. Ekipten bir karakteri değiştirirsen yeni bir iş gelir.</small><div id="res"></div></div>
+<div class="card"><h2>Başarılar</h2><div id="ach"></div></div>
 <footer>Hiçbir film, oyun veya şirketle bağlantılı değildir. Eğlence amaçlıdır; 12+ içerik.</footer>
 </main>
 <script>
@@ -193,6 +194,7 @@ Devler çağının son savaşını önleme;95;gkz;1;Devler çağının son sava�
 const BLOCK=["küfür","nazi","hitler","tecavüz","porno"];
 const $=s=>document.querySelector(s);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const H=t=>String(t).replace(/(tanrı[\p{L}]*)(?! \(hâşa\))/giu,"$1 (hâşa)");
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const mem={};
 function st(k,v){try{if(v===undefined){const r=localStorage.getItem(k);return r?JSON.parse(r):mem[k]||null}localStorage.setItem(k,JSON.stringify(v))}catch(e){if(v!==undefined)mem[k]=v;return v===undefined?mem[k]||null:null}}
@@ -216,7 +218,7 @@ function renderList(){
  const f=$("#q").value.trim().toLocaleLowerCase("tr");const box=$("#list");box.textContent="";let cur="";
  all().filter(c=>!f||c.n.toLocaleLowerCase("tr").includes(f)||c.o.toLocaleLowerCase("tr").includes(f)).forEach(c=>{
   const L=c.n[0].toLocaleUpperCase("tr");if(L!==cur){cur=L;box.append(el("div","L",L))}
-  const r=el("div","it");const l=el("div");l.append(el("b",null,c.n),el("br"),el("small",null,c.d));
+  const r=el("div","it");const l=el("div");l.append(el("b",null,c.n),el("br"),el("small",null,H(c.d||"")));
   const t=el("div");t.append(el("span","tag",KN[c.k]));topAb(c).forEach(([v,i])=>t.append(el("span","tag",AB[i]+" "+v)));l.append(t);r.append(l);
   const right=el("div");const inT=team.some(x=>x.n===c.n);
   const a=el("button",null,inT?"Seçili":"Ekle");a.disabled=inT||team.length>=5;a.onclick=()=>{team.push(c);renderTeam();renderList()};right.append(a);
@@ -263,13 +265,75 @@ $("#go").onclick=()=>{
  const js=sc.reduce((a,b)=>a+b,0)/sc.length;
  const luck=rng()*20-10;
  const ch=Math.round(clamp(50+(js-job.d)*0.6+(job.m?(mys-50)*0.1:0)+luck,5,95));
- const j=el("div","job");j.append(el("b",null,"İş: "+job.n));if(job.x)j.append(el("div","mute",job.x));
+ const j=el("div","job");j.append(el("b",null,H("İş: "+job.n)));if(job.x)j.append(el("div","mute",H(job.x)));
  const meta=el("div");meta.append(el("span","tag",TIER[tier(job.d)]+" · zorluk "+job.d),el("span","tag",job.m?"mistik iş":"sıradan iş"));job.t.forEach((i,x)=>meta.append(el("span","tag",AB[i]+": ekip "+sc[x])));j.append(meta);
  res.append(j,el("div","big","%"+ch),el("div",null,"Tamamlama ihtimali"),bar(ch,1),el("div","big",String(mys)),el("div",null,"Ekip mistikliği (0-100)"),bar(mys,0));
  res.append(el("small",null,"Ekibin aranan yetenek ortalaması "+Math.round(js)+(job.m?", mistik iş etkisi "+((mys-50)*0.1).toFixed(1):"")+"."));
  const u=el("div");u.style.marginTop="12px";u.append(el("b",null,"En tuhaf ikililer"));
- ps.sort((x,y)=>y.v-x.v).slice(0,3).forEach(x=>u.append(el("div",null,"• "+x.a.n+" + "+x.b.n+": "+x.v)));res.append(u);
+ ps.sort((x,y)=>y.v-x.v).slice(0,3).forEach(x=>u.append(el("div",null,"• "+x.a.n+" + "+x.b.n+": "+x.v)));res.append(u);extras({job,ch,mys,ps,rng},res);
 };
+
+// ---- 1. parça: ekip adı, hikâye, paylaşım, başarılar ----
+const ADJ=["Demir","Bilge","Gölge","Parlak","Gizemli"],NOUN=["Ekibi","Çetesi","Birliği","Kafilesi","Meclisi","Takımı","Sürüsü","Kardeşliği"];
+const MT=[[20,"Sıradan"],[40,"Biraz Tuhaf"],[60,"Tuhaf"],[80,"Çok Garip"],[101,"Efsanevi Kaos"]];
+const mtitle=m=>MT.find(q=>m<q[0])[1];
+const OPEN=["{star} öne çıktı ve ekip “{job}” işine atıldı.","Ekip “{job}” için yola çıktı; {ab} konusunda en çok {star} güveniliyordu.","“{job}” haberi gelince ekip toplandı, {star} ilk adımı attı.","Kimse beklemiyordu ama “{job}” işi bu ekibe düştü; {star} kolları sıvadı.","{star} haritayı açtı: sıradaki iş “{job}”."];
+const MID=["Yolda {a} ile {b} anlaşamadı ve işler biraz karıştı.","{a} ile {b} yan yana gelince ortam bir anda tuhaflaştı.","En tuhaf ikili {a} ile {b} birbirine bakıp ne yapacağını bilemedi.","{a} ile {b} aynı plana farklı çağlardan baktı, ekip bir an şaşırdı.","{a} ve {b} sohbete dalınca işe ara verildi."];
+const END=[["Sonunda her şey ters gitti; ekip bir daha dönmemeye yemin etti.","İş tam bir fiyasko oldu ama anlatacak komik bir hikâye kaldı.","Plan çöktü; en azından kimse yaralanmadı."],
+["Ekip işi bitiremedi ama dönüşte çok şey öğrendi.","Zar zor kaçıp kurtuldular, iş yarım kaldı.","Bu sefer olmadı ama ekip pes etmiyor."],
+["İş kıl payı tamamlandı, kimse nasıl olduğunu tam anlamadı.","Biraz şansla, biraz inatla iş bitti.","Ekip sonunda başardı ama alkışlar cılız kaldı."],
+["Ekip işi güzelce tamamladı ve herkes onları kutladı.","Her şey planlandığı gibi gitti, çaylar ekibe ait.","İş başarıyla bitti, tuhaflıklar bile işe yaradı."],
+["İş şaşırtıcı bir kolaylıkla bitti; efsaneler bu ekibi anlatacak.","Kusursuz bir görev: ekip ayrılırken alkış yağdı.","Böyle ekip az bulunur, iş adeta kendiliğinden bitti."]];
+const SP={"Hercule Poirot|Sherlock Holmes":"Dedektif kapışması: iki büyük zihin aynı ipucundan iki farklı sonuç çıkardı.","Thor|Zeus":"İki gök gürültüsü tanrısı şimşek yarıştırdı.","Iron Man|Nikola Tesla":"İki mucit birbirinin devresini kıskandı.","Gandalf|Merlin":"İki büyücü kimin asasının daha uzun olduğunu tartıştı.","Dracula|Frankenstein'ın Canavarı":"Gotik kardeşler gece yarısını birlikte karşıladı.","Keloğlan|Nasreddin Hoca":"Masal ile fıkra birbirine karıştı.","Cengiz Han|Napolyon":"İki fatih haritanın başında kavga etti.","Pikachu|Zeus":"Şimşek yarışını Pikachu kazandı, Zeus itiraz etti.","Batman|Sherlock Holmes":"Gece bekçisi ile gözlem ustası aynı ipucunda buluştu."};
+const has=(x,n)=>x.team.some(c=>c.n===n);
+const ACH=[["ilk","İlk Görev","İlk görevine çıktın.",x=>true],
+["y85","Altın Ekip","İhtimal %85 ve üstü.",x=>x.ch>=85],["d15","Kötü Talih","İhtimal %15 ve altı.",x=>x.ch<=15],
+["k85","Kaos Ustaları","Mistiklik 85 ve üstü.",x=>x.mys>=85],["u15","Uyumlu Ekip","Mistiklik 15 ve altı.",x=>x.mys<=15],
+["efs","Efsane Avcıları","Efsanevi bir işte %60 ve üstü.",x=>x.job.d>=76&&x.ch>=60],
+["wick","Baba Yaga’nın İzinde","Ekipte John Wick var.",x=>has(x,"John Wick")],["sah","Yılan Kraliçesi","Ekipte Şahmaran var.",x=>has(x,"Şahmaran")],
+["ded","Dedektif Kapışması","Sherlock ve Poirot aynı ekipte.",x=>has(x,"Sherlock Holmes")&&has(x,"Hercule Poirot")],
+["tan","Tanrılar Meclisi","Ekipte 3 mitolojik karakter var.",x=>x.team.filter(c=>c.k==="M").length>=3],
+["tar","Tarih Dersi","Ekibin tamamı tarihî kişilerden.",x=>x.team.every(c=>c.k==="T")],["kur","Masal Ekibi","Ekibin tamamı kurgusal.",x=>x.team.every(c=>c.k==="K")],
+["zam","Zaman Yolcuları","Dört farklı çağdan karakter.",x=>new Set(x.team.map(c=>c.e)).size>=4],
+["den","Deneme Tahtası","10 farklı ekip denedin.",(x,q)=>q.teams>=10],["kol","Koleksiyoncu","25 farklı karakter denedin.",(x,q)=>q.seen.length>=25]];
+const prof=()=>st("prof")||{xp:0,teams:[],seen:[],ach:[],last:"",streak:0};
+function renderAch(){
+ const P=prof(),b=$("#ach");b.textContent="";
+ b.append(el("div","mute","Seviye "+(Math.floor(P.xp/100)+1)+" · "+P.xp+" XP · seri "+P.streak+" gün · "+P.seen.length+"/"+all().length+" karakter denendi · "+P.teams.length+" farklı ekip"));
+ ACH.forEach(a=>{const d=el("div",null,H((P.ach.includes(a[0])?"🏆 ":"🔒 ")+a[1]+" — "+a[2]));if(!P.ach.includes(a[0]))d.style.opacity=".5";d.style.margin="6px 0";b.append(d)});
+}
+function extras(x,res){
+ const t=team,rng=x.rng,sig=t.map(c=>c.n).sort().join("|");
+ const topAb=[0,1,2,3,4].map(i=>[t.reduce((s,c)=>s+c.a[i],0),i]).sort((p,q)=>q[0]-p[0])[0][1];
+ const name=ADJ[topAb]+" "+NOUN[hash(sig)%NOUN.length],title=mtitle(x.mys);
+ const ti=x.ch<20?0:x.ch<40?1:x.ch<60?2:x.ch<80?3:4;
+ const star=t.map(c=>[x.job.t.reduce((s,i)=>s+c.a[i],0),c]).sort((p,q)=>q[0]-p[0])[0][1],w=x.ps[0];
+ const pick=a=>a[Math.floor(rng()*a.length)];
+ const fill=q=>q.replace(/\{star\}/g,star.n).replace(/\{job\}/g,x.job.n).replace(/\{ab\}/g,AB[x.job.t[0]]).replace(/\{a\}/g,w.a.n).replace(/\{b\}/g,w.b.n);
+ const story=[pick(OPEN),pick(MID),pick(END[ti])].map(fill).join(" ");
+ const rar=x.ch>=90||x.ch<=10||x.mys>=90?"Efsanevi":x.ch>=80||x.ch<=20||x.mys>=80?"Nadir":x.ch>=65||x.ch<=35||x.mys>=65?"Seyrek":"Yaygın";
+ const head=el("div");head.append(el("div","big","“"+name+"”"),el("div",null,title+" ekip"),el("span","tag","Sonuç nadirliği: "+rar));
+ head.style.marginBottom="12px";res.prepend(head);
+ res.append(el("p",null,H(story)));
+ const names=t.map(c=>c.n);let sp="";
+ Object.keys(SP).forEach(k=>{const[a,b]=k.split("|");if(names.includes(a)&&names.includes(b))sp+=SP[k]+" "});
+ if(sp)res.append(el("p","mute",H("✨ Özel ikili: "+sp.trim())));
+ const P=prof(),isNew=!P.teams.includes(sig);
+ if(isNew){P.teams.push(sig);P.teams=P.teams.slice(-300);P.xp+=10;t.forEach(c=>{if(!P.seen.includes(c.n))P.seen.push(c.n)})}
+ const td=new Date().toISOString().slice(0,10);
+ if(P.last!==td){const y=new Date(Date.now()-864e5).toISOString().slice(0,10);P.streak=P.last===y?P.streak+1:1;P.last=td}
+ const ctx={...x,team:t},q={teams:P.teams.length,seen:P.seen};
+ const got=ACH.filter(a=>!P.ach.includes(a[0])&&a[3](ctx,q));
+ got.forEach(a=>{P.ach.push(a[0]);P.xp+=25});st("prof",P);
+ got.forEach(a=>res.append(el("div","tag",H("🏆 Yeni başarı: "+a[1]))));
+ const text="🔮 Mistik Ekip\n“"+name+"” ("+title+") “"+H(x.job.n)+"” işinde %"+x.ch+" ihtimalle yola çıktı!\nMistiklik: "+x.mys+". Sen de dene: "+location.href.split("#")[0];
+ const sb=el("button",null,"Sonucu paylaş");sb.style.marginTop="10px";const out=el("div","mute");
+ sb.onclick=async()=>{try{if(navigator.share){await navigator.share({text});return}}catch(e){return}
+  try{await navigator.clipboard.writeText(text);out.textContent="Kopyalandı, yapıştırıp paylaşabilirsin."}catch(e){out.textContent=text}};
+ res.append(sb,out);renderAch();
+}
+
+renderAch();
 fetch("/api/characters").then(r=>r.json()).then(x=>{if(Array.isArray(x)){REMOTE=x;renderList()}}).catch(()=>{});
 renderTeam();renderList();
 </script>
