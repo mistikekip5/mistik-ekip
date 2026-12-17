@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Mistik Ekip</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f3fb;--card:#fff;--ink:#1d1830;--mute:#6b6585;--line:#ddd6ee;--acc:#6d3fd1;--onacc:#fff;--acc2:#e0a526;--bad:#c23b4a;--bar:#e9e3f6;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#15101f;--card:#211a33;--ink:#f0ecfa;--mute:#a79fc2;--line:#392f55;--acc:#a98bff;--onacc:#17102a;--acc2:#f0c24d;--bad:#ff7b8a;--bar:#322849;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:680px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.8rem;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 10px}
+.sub,small,.mute{color:var(--mute)}.sub{margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+.row{display:flex;gap:8px;margin:8px 0;align-items:center;flex-wrap:wrap}
+input,select,textarea{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;width:100%}
+input[type=checkbox]{flex:none;width:auto}input[type=range]{padding:0}
+button{font:inherit;border:0;border-radius:10px;padding:10px 16px;background:var(--acc);color:var(--onacc);cursor:pointer;font-weight:600}
+button.g{background:transparent;color:var(--mute);border:1px solid var(--line);padding:5px 10px;font-weight:500;font-size:.85rem}
+button:disabled{opacity:.5;cursor:default}
+.slot{display:flex;justify-content:space-between;align-items:center;border:1px dashed var(--line);border-radius:12px;padding:8px 12px;margin:6px 0;min-height:44px}
+.slot.f{border-style:solid;border-color:var(--acc)}
+.tag{display:inline-block;font-size:.72rem;padding:1px 8px;border-radius:99px;background:var(--bar);margin:2px 4px 0 0}
+.list{max-height:340px;overflow-y:auto;border:1px solid var(--line);border-radius:12px}
+.L{position:sticky;top:0;background:var(--bar);font-weight:700;padding:2px 12px}
+.it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--line)}
+.msg{color:var(--bad);font-size:.9rem;margin:6px 0}
+.bar{height:12px;border-radius:99px;background:var(--bar);overflow:hidden;margin:4px 0 12px}
+.bar i{display:block;height:100%;background:var(--acc)}.bar i.g2{background:var(--acc2)}
+.big{font-size:2rem;font-weight:800}.job{border-left:4px solid var(--acc2);padding-left:12px}
+label{display:block;margin-top:10px;font-size:.9rem}.tr label{display:inline-block;margin:6px 10px 0 0}
+details summary{cursor:pointer;font-weight:600}
+footer{color:var(--mute);font-size:.8rem;text-align:center;margin-top:28px}
+</style>
+</head>
+<body>
+<main>
+<h1>🔮 Mistik Ekip</h1>
+<p class="sub">Listeden 5 karakter seç, ekibin rastgele bir işe girsin. Listede yoksa kendi karakterini ekle.</p>
+
+<div class="card"><h2>1. Ekibin</h2><div id="team"></div></div>
+
+<div class="card"><h2>2. Karakter seç</h2>
+<input id="q" type="search" placeholder="Ara…">
+<div class="list" id="list" style="margin-top:8px"></div>
+<details style="margin-top:14px"><summary>+ Listede yok mu? Karakter öner</summary>
+<label>Karakterin adı<input id="an" maxlength="40"></label>
+<div class="row"><button id="find">Ara</button></div><div id="cands"></div><div class="msg" id="amsg"></div>
+<small>Öneriler onaydan sonra herkesin listesine girer. Yaşayan gerçek kişiler kabul edilmez.</small></details></div>
+
+<div class="card"><h2>3. Göreve çık</h2>
+<div class="row"><button id="go" disabled>Ekibi göreve gönder</button></div><small>Aynı ekip hep aynı işe girer. Ekipten bir karakteri değiştirirsen yeni bir iş gelir.</small><div id="res"></div></div>
+<div class="card"><h2>Başarılar</h2><div id="ach"></div></div>
+<footer>Hiçbir film, oyun veya şirketle bağlantılı değildir. Eğlence amaçlıdır; 12+ içerik.</footer>
+</main>
+<script>
+const AB=["güç","zeka","çeviklik","karizma","doğaüstü"],LT="gzçkd";
+const KN={K:"kurgusal",M:"mitolojik",T:"tarihî"};
+const TIER=["Kolay","Orta","Zor","Efsanevi"],TW=[10,40,35,15];
+// [ad, tür, [güç,zeka,çeviklik,karizma,doğaüstü], dünya, çağ(1-4), açıklama]
+const BASE=[
+["Şahmaran","M",[45,70,30,55,85],"Anadolu",1,"Yarı yılan yarı insan bilge kraliçe."],
+["Tepegöz","M",[90,20,25,15,50],"Türk destanı",1,"Alnında tek gözü olan dev."],
+["Dede Korkut","M",[25,75,25,70,60],"Türk destanı",2,"Boyları birleştiren bilge anlatıcı."],
+["Keloğlan","K",[20,65,70,45,25],"Türk masalı",2,"Kurnaz ve şanslı masal kahramanı."],
+["Nasreddin Hoca","T",[15,85,30,70,10],"Türk halk",2,"Fıkralarıyla düşündüren bilge."],
+["Köroğlu","K",[70,45,65,60,10],"Türk halk",3,"Dağlarda yaşayan cesur ozan eşkıya."],
+["Karaca Oğlan","T",[30,60,40,65,20],"Türk halk",3,"Dağların ozanı, sazıyla ünlü."],
+["Fatih Sultan Mehmed","T",[70,75,40,80,10],"Osmanlı",2,"İstanbul'u alan genç hükümdar."],
+["Anka Kuşu","M",[40,45,70,40,95],"Doğu mitleri",1,"Küllerinden doğan efsane kuş."],
+["Simurg","M",[50,70,55,45,90],"Doğu mitleri",1,"Kafdağı'nda yaşayan bilge kuş."],
+["Herakles","M",[100,35,60,45,45],"Yunan",1,"Oniki görevi başaran güçlü yarı tanrı."],
+["Medusa","M",[50,45,45,40,90],"Yunan",1,"Bakışıyla taşlaştıran saçları yılan."],
+["Odysseus","M",[55,85,65,70,25],"Yunan",1,"Hileleriyle ünlü gezgin kral."],
+["Zeus","M",[90,60,35,85,100],"Yunan",1,"Gök gürültüsünün tanrısı."],
+["Thor","M",[95,30,50,55,80],"İskandinav",1,"Çekiç taşıyan şimşek tanrısı."],
+["Odin","M",[70,95,30,85,95],"İskandinav",1,"Tek gözlü bilge tanrı."],
+["Anubis","M",[60,70,40,50,90],"Mısır",1,"Çakal başlı ölüler tanrısı."],
+["Kleopatra","T",[10,85,35,95,20],"Mısır",1,"Zeki ve etkileyici son firavun."],
+["Merlin","K",[25,90,35,65,95],"Kral Arthur",2,"Bilge büyücü."],
+["Kral Arthur","K",[75,55,50,80,35],"Kral Arthur",2,"Kılıcını taştan çeken kral."],
+["Robin Hood","K",[50,60,85,70,10],"İngiliz halk",2,"Okçu, zenginden alıp yoksula veren."],
+["Sherlock Holmes","K",[30,100,50,55,5],"Dedektif",3,"Gözlemiyle ünlü dedektif."],
+["Hercule Poirot","K",[20,95,35,70,5],"Dedektif",3,"Gri hücreleriyle çözen dedektif."],
+["Arsène Lupin","K",[40,85,80,80,5],"Dedektif",3,"Centilmen hırsız."],
+["James Bond","K",[70,70,80,80,5],"Casus",4,"Şık ve soğukkanlı ajan."],
+["John Wick","K",[85,55,85,45,10],"Aksiyon",4,"Soğukkanlı emekli tetikçi."],
+["Indiana Jones","K",[60,75,70,55,15],"Macera",4,"Şapkalı maceracı arkeolog."],
+["Zorro","K",[60,55,90,70,10],"Macera",3,"Maskeli kılıç ustası."],
+["Iron Man","K",[75,100,40,65,20],"Süper kahraman",4,"Zırhlı dahi mucit."],
+["Batman","K",[65,90,75,45,5],"Süper kahraman",4,"Gece korkusuz gizemli kahraman."],
+["Spider-Man","K",[60,70,90,55,25],"Süper kahraman",4,"Duvarda tırmanan genç kahraman."],
+["Hulk","K",[100,30,45,15,50],"Süper kahraman",4,"Öfkelendikçe büyüyen devasa güç."],
+["Gandalf","K",[55,90,30,80,95],"Orta Dünya",2,"Gri cübbeli büyücü."],
+["Aragorn","K",[80,65,65,75,20],"Orta Dünya",2,"Sürgündeki kral adayı."],
+["Gollum","K",[30,50,85,10,60],"Orta Dünya",2,"Yüzüğe tutkun mağara yaratığı."],
+["Harry Potter","K",[45,60,65,65,85],"Büyücü okulu",4,"Gözlüklü genç büyücü."],
+["Dumbledore","K",[55,95,30,85,95],"Büyücü okulu",4,"Büyücü okulunun bilge müdürü."],
+["Alice","K",[10,70,50,60,70],"Harikalar Diyarı",3,"Tavşan deliğine düşen kız."],
+["Peter Pan","K",[35,45,85,70,60],"Neverland",3,"Hiç büyümeyen uçan çocuk."],
+["Pinokyo","K",[10,30,60,40,60],"Masal",3,"Burnu uzayan tahta kukla."],
+["Don Kişot","K",[35,25,30,55,15],"Edebiyat",3,"Yel değirmenlerine saldıran şövalye."],
+["Dracula","K",[85,70,60,80,90],"Gotik",3,"Gece gezen vampir kont."],
+["Frankenstein'ın Canavarı","K",[95,35,35,10,70],"Gotik",3,"Laboratuvarda yaratılan dev yaratık."],
+["Leonardo da Vinci","T",[20,100,50,75,5],"Rönesans",2,"Ressam ve mucit dahi."],
+["Nikola Tesla","T",[10,100,30,50,15],"Bilim",4,"Elektrik dehası mucit."],
+["Napolyon","T",[55,85,45,90,5],"Tarih",3,"Avrupa'yı sarsan komutan."],
+["Cengiz Han","T",[85,65,70,85,5],"Tarih",2,"Bozkırın büyük fatihi."],
+["Jeanne d'Arc","T",[60,45,50,85,40],"Tarih",2,"Orduyu yöneten köylü kız."],
+["Pikachu","K",[25,30,80,50,60],"Cep canavarı",4,"Elektrik yüklü sarı yaratık."],
+["Ejderha Smaug","K",[95,60,35,45,85],"Orta Dünya",2,"Hazine bekleyen ateş ejderi."]];
+// ad;zorluk;aranan yetenekler;mistik iş
+const JOBS=`Bal hırsızı;25;çz;0;Arıcının kovanlarındaki bal her sabah azalıyor ve suçlu kimse bilmiyor.
+Pazarda kaybolan çocuğu bulma;22;kz;0;Kalabalık pazarda bir çocuk annesinin elinden kurtulup kayboldu.
+Köy düğününde müzisyen krizi çözme;20;k;0;Düğüne saatler kala davulcu ile zurnacı küstü, çalgı lazım.
+Konuşan kediyi evine götürme;25;kç;1;Yolda bulunan kedi adresini söylüyor ama sürekli fikrini değiştiriyor.
+Aşırı büyük pastayı zamanında teslim etme;22;gç;0;Kasabanın en büyük pastası partiye gitmeli ama kapıdan geçmiyor.
+Kayıp çayı pazarda bulma;28;kz;0;Yaşlı bir çaycı efsanevi karışımının son paketini pazarda yitirdi.
+Şehir şenliğinde yarışmayı kazanma;30;çk;0;Şenliğin ödülü kocaman bir kupa ve sonsuz bedava börek, rakipler iddialı.
+Bahçedeki korkuluğu konuşturma;18;dk;1;Çiftçinin korkuluğu geceleri mırıldanıyor, gündüz ise susuyor.
+Komşunun uçurtmasını çatıdan indirme;15;çg;0;Rüzgâr komşunun uçurtmasını çatıya sıkıştırdı, merdiven de kayıp.
+Küçük bir bilmeceyi çözme;20;z;0;Mahalle çocukları kapıya bir bilmece yazdı, çözene baklava var.
+Malikânede cinayet çözme;52;zk;0;Eski malikânede akşam yemeğinde ev sahibi ölü bulundu, her konuğun bir sırrı var.
+Sahte hazine haritasını çözme;40;z;0;Eski bir sandıktan çıkan haritada iki yer adı aynı yazılmış, bir şey ters.
+Yaşlı kütüphanecinin lanetini kaldırma;50;dz;1;Kütüphaneci yasak bir kitabı açınca lanetlendi, artık hep kafiyeli konuşuyor.
+Orman ruhlarıyla barış görüşmesi;55;kd;1;Köylüler ağaç kesince orman ruhları küstü, köye geceleri garip sesler geliyor.
+Dev kar adamından kasabayı kurtarma;45;gç;0;Dağdan inen dev kar adamı kasabanın kar küreme makinesini oyuncak sandı.
+Gizemli sirkin kayıp cambazını arama;50;çz;0;Gösteriden önce ipteki cambaz kayboldu, çadırda sadece ayakkabısı kaldı.
+Taş köprüdeki bilmece bekçisini geçme;35;z;1;Taş bekçi köprüyü geçenlere bilmece soruyor, yanlış cevap verenler geri dönüyor.
+Gece trenindeki sahte kontrolörü yakalama;42;zç;0;Gece trenindeki kontrolör fazladan para topluyor, gerçeği bagaj vagonunda bağlı.
+Terk edilmiş feneri yeniden yakma;38;gd;1;Kıyıdaki fener yıllardır yanmıyor, gemiler yolunu şaşırıyor.
+Kayıp ozanın şarkısını bulma;36;kz;0;Ünlü bir ozanın son şarkısı kayboldu, sözleri sadece birkaç yaşlının aklında.
+Cadılar pazarında dönüşmüş sebzeleri ayırma;44;dz;1;Cadılar pazarında büyü kazası oldu, sebzelerin yarısı kurbağa gibi zıplıyor.
+Eski bir kalenin gizli odasını açma;48;zç;0;Kalenin planında olmayan bir oda var, duvarın arkasından ses geliyor.
+Kasabanın su kaynağını kurtarma;46;gz;0;Kasabanın tek su kaynağı kuruyor, dağın yukarısında bir şey akışı engelliyor.
+Bozulan saat kulesini çalıştırma;40;zç;0;Saat kulesi her gün başka bir saati gösteriyor, okul ve fırın şaşkın.
+Huysuz devi nazikçe ikna etme;52;kg;1;Köy girişine oturan dev kimseyi geçirmiyor, aslında sadece ilgi istiyor.
+Rüzgâr değirmenini lanetten kurtarma;54;dg;1;Değirmenin kanatları ters dönüyor ve un tuhaf biçimde tatlı çıkıyor.
+Bataklık perisinden yol hakkı alma;50;kd;1;Bataklığı geçmek için peri hediye istiyor ama neyi sevdiği belli değil.
+Kayıp kervanı çölde bulma;55;zg;0;Kervan kum fırtınasından sonra haber vermedi, yükü değerli baharat.
+Köy meydanındaki heykeli canlandırma;47;dk;1;Meydandaki heykelin canlanması için eski bir tören gerekiyor, köylüler heykelin kızmasından çekiniyor.
+Büyük balıkçı yarışmasını kazanma;33;çz;0;Göldeki yarışmayı yıllardır aynı usta kazanıyor, bu yıl ödül çok büyük.
+Yağmur yağdıran dansı öğrenme;41;kd;1;Kuraklıktan bunalan köy yağmur dansını unuttu, notaları yarım kalmış.
+Hırsız kargayı yakalama;34;ç;0;Parlak ne varsa çalan karga bu kez belediye başkanının madalyasını aldı.
+Mahalle tiyatrosunu kurtarma;39;kz;0;Gösteriden bir gün önce başrol oyuncusu sesini kaybetti.
+Orman yangınını durdurma;53;gç;0;Kurak bir günde ormanda başlayan küçük ateş köye doğru ilerliyor.
+Zehirli sisi dağıtma;49;dz;1;Vadide mor bir sis birikiyor ve hayvanlar uyuşuyor, kaynağı bulunmalı.
+Kayıp elmas gerdanlığı bulma;51;zk;0;Saray balosunda prensesin elmas gerdanlığı kayboldu, davetliler birbirini suçluyor.
+Sihirli aynanın şaşkınlığını giderme;45;dz;1;Sihirli ayna herkese farklı ve saçma cevaplar veriyor.
+Eski bir şarkının sözlerini çözme;43;zk;0;Mezarlıkta bulunan nota defterinin sözleri bozulmuş, şarkının önemi bilinmiyor.
+Kar fırtınasında yolcuları kurtarma;55;gç;0;Dağ yolunda bir otobüs fırtınada mahsur kaldı, yolcular soğuktan çok açlıktan dertli.
+Misafir odasına yerleşen hayaleti kovma;47;dk;1;Misafir odasına yerleşen hayalet kendini evin sahibi sanıyor, aile çay bile içemiyor.
+Hayalet banka soygunu;70;çzd;1;Bir hayalet çete banka kasasındaki eski bir emanet peşinde, kimse ne istediklerini bilmiyor.
+Kayıp ejderha yumurtasını bulma;65;gd;1;Dağdaki ejderha yumurtasını kaybetti, bulunmazsa vadi için tehlike var.
+Bulutların üstündeki kaleyi koruma;70;gd;1;Bulutlar üstü kalenin alt kapısı açık kaldı, içindeki bulut hazinesi tehlikede.
+Kayıp gölgeyi geri getirme;62;dk;1;Bir sihirbazın gölgesi kaçıp şehirde dolaşıyor, gölgesiz sihirbaz gücünü yitiriyor.
+Zamanı donmuş şehri çözme;68;zd;1;Şehirde saatler öğlen durdu, insanlar donmuş gibi, sadece kuşlar hareket ediyor.
+Gizli yer altı şehrinin haritasını çıkarma;60;zç;0;Yer altında kimsenin görmediği bir şehir var, haritası kayıp tünelleri bulabilir.
+Dev örümceğin mağarasından anahtar alma;64;gç;0;Anahtar dev bir örümceğin mağarasında, örümcek aslında yalnızlıktan öfkeli.
+Lanetli sirkin büyüsünü bozma;66;dk;1;Lanetli sirk her gece yeni bir şehirde beliriyor ve seyircileri bırakmıyor.
+Savaşan iki krallığı barıştırma;72;kz;0;İki krallık bir koyunun sahibi yüzünden savaşın eşiğinde, ikisi de inatçı.
+Yıldız tozu hırsızını yakalama;63;çd;1;Gökten dökülen yıldız tozlarını biri topluyor, gökyüzü gün geçtikçe sönükleşiyor.
+Zehirli bir turnuvayı çözme;58;zk;0;Turnuvada rakiplerin birer birer hasta olması tesadüf değil, birinin gizli sebebi var.
+Sis içindeki gemiyi kurtarma;67;gç;0;Yoğun sis içinde bir yolcu gemisi rotasını kaybetti, kıyıya ulaşması için yardım lazım.
+Aynalar labirentinden çıkma;61;zç;0;Aynalardan yapılmış labirentte herkes kendi yansımasıyla kaybolmuş, çıkış tek bir aynada.
+Kayıp kralın tacını bulma;65;zk;0;Eski kralın tacı bir törende kayboldu, varis başkalarının gölgesinde kaldı.
+Hortlak köyüne huzur getirme;69;dg;1;Terk edilmiş köyde geceleri ışıklar yanıyor, eski sakinler huzur istiyor.
+Uçan adanın yönünü düzeltme;71;zd;1;Gökteki küçük ada her gün biraz yön değiştiriyor, sakinleri evlerinin nereye gittiğini bilmiyor.
+Çöl kalesinin kapısını açma;59;gz;0;Çöl kalesinin kapısı yüzyıllardır açılmadı, içindekini herkes merak ediyor.
+Dev ejderle pazarlık yapma;74;kd;1;Dev ejder şehirden vergi istiyor ama pazarlığa açık olduğu söyleniyor.
+Gece yarısı pazarında nadir kitabı alma;57;zk;1;Gece yarısı pazarında çok eski bir kitap satılıyor, satıcı sadece garip takaslar kabul ediyor.
+Buz sarayından ateş çiçeği çalma;70;çd;1;Buz sarayındaki tek ateş çiçeği bir iksir için gerekli, saray sahibi ona gözü gibi bakıyor.
+Yer altı nehrinde tekneyle geçme;62;gç;0;Dağın altındaki nehir karanlık ve dar, tekneyle geçiş ustalık istiyor.
+Efsanevi kılıcı taştan çıkarma;66;gk;1;Taşa saplanmış kılıç yıllardır kimseyi seçmedi, bu kez bir ekip bekliyor gibi.
+Kayıp denizcileri kurtarma;64;gz;0;Fırtınada bir balıkçı teknesi dönmedi, ailelerin umudu hâlâ sönmedi.
+Büyülü ormanda yolunu bulma;60;zd;1;Büyülü ormanda yollar sürekli yer değiştiriyor, yolu bulana orman hediye veriyormuş.
+Kutup üssündeki sinyali çözme;68;zç;0;Kutuptaki terk edilmiş üsten her gece aynı cümleyi tekrarlayan bir sinyal geliyor.
+Sahte krala tahtı bıraktırma;73;kz;0;Tahttaki kral gerçek varis değil gibi ama kimse yüksek sesle söylemeye cesaret edemiyor.
+Taş kesilmiş köylüleri çözme;72;dg;1;Bir sabah köyün yarısı taşa dönüşmüş uyandı, hâlâ nefes alıyorlar gibi.
+Dev robotu durdurma;69;gz;0;Eski bir fabrikadaki dev robot kendiliğinden çalıştı, kapatmanın yolu bulunamıyor.
+Rüya tüccarının çaldığı rüyaları geri alma;82;dzk;1;Rüya tüccarı şehrin tüm rüyalarını çaldı, insanlar sabahları neyi unuttuklarını bilmiyor.
+Gökyüzünden düşen yıldızı geri koyma;85;dg;1;Gökten düşen yıldız bir tarlaya indi ve ışığını yitiriyor, yerine konmazsa gece kararabilir.
+Zaman döngüsünü kırma;88;zd;1;Bir kasaba aynı günü tekrar tekrar yaşıyor ve bunu kimse fark etmiyor.
+Batık şehre inip mührü çıkarma;84;gzd;1;Deniz dibindeki eski bir şehirde bir mühür duruyor, açılırsa denizler çalkalanacak.
+Yedi kapılı kaleyi tek gecede geçme;86;gçz;0;Kalenin yedi kapısı tek gecede geçilmeli, her bekçinin başka bir bilmecesi var.
+Karanlık tanrıyı uyutma;92;dk;1;Yıllardır uyuyan karanlık tanrı rüyasında huzursuz, uyanırsa gece bitmeyecek.
+Dünyayı saran sisi dağıtma;90;dgz;1;Dünyanın her yerine aynı anda sis çöktü, kimse gün ışığını göremiyor.
+Efsanevi satranç turnuvasını kazanma;78;zk;0;Şampiyon yıllardır yenilmedi, bu yıl taşlar kendiliğinden hareket ediyor gibi.
+Çöken gökyüzü köprüsünü onarma;87;gz;1;Gökyüzü köprüsü çökmek üzere, iki dünya arasındaki tek bağlantı bu yol.
+Dört mevsimi geri getirme;89;dkz;1;Dört mevsim aynı anda kayboldu ve yılın günleri karıştı, her biri yerine konmalı.
+Sonsuz labirentin kalbine ulaşma;91;zçd;1;Sonsuz labirentin kalbinde yüzyıllardır saklı bir şey var, girenlerin çoğu çıkamıyor.
+Devler çağının son savaşını önleme;95;gkz;1;Devler çağının son savaşı yaklaşıyor, onu yalnızca bir ekip durdurabilir.`.split("\n").map(l=>{const[n,d,t,m,x]=l.split(";");return{n,d:+d,t:[...t].map(y=>LT.indexOf(y)),m:+m,x}});
+const BLOCK=["küfür","nazi","hitler","tecavüz","porno"];
+const $=s=>document.querySelector(s);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const H=t=>String(t).replace(/(tanrı[\p{L}]*)(?! \(hâşa\))/giu,"$1 (hâşa)");
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const mem={};
+function st(k,v){try{if(v===undefined){const r=localStorage.getItem(k);return r?JSON.parse(r):mem[k]||null}localStorage.setItem(k,JSON.stringify(v))}catch(e){if(v!==undefined)mem[k]=v;return v===undefined?mem[k]||null:null}}
+function hash(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h}
+const mk=a=>({n:a[0],k:a[1],a:a[2],o:a[3],e:a[4],d:a[5]});
+let REMOTE=[];
+const all=()=>BASE.map(mk).concat(REMOTE).sort((a,b)=>a.n.localeCompare(b.n,"tr"));
+const topAb=c=>c.a.map((v,i)=>[v,i]).sort((x,y)=>y[0]-x[0]).slice(0,3);
+let team=[];
+
+function renderTeam(){
+ const b=$("#team");b.textContent="";
+ for(let i=0;i<5;i++){const c=team[i];const s=el("div","slot"+(c?" f":""));
+  if(c){const l=el("div");l.append(el("b",null,c.n),el("br"),el("small",null,KN[c.k]+" · "+c.o));s.append(l);
+   const x=el("button","g","Çıkar");x.onclick=()=>{team.splice(i,1);renderTeam();renderList()};s.append(x)}
+  else s.append(el("span","mute",(i+1)+". boş"));
+  b.append(s)}
+ $("#go").disabled=team.length!==5;
+}
+function renderList(){
+ const f=$("#q").value.trim().toLocaleLowerCase("tr");const box=$("#list");box.textContent="";let cur="";
+ all().filter(c=>!f||c.n.toLocaleLowerCase("tr").includes(f)||c.o.toLocaleLowerCase("tr").includes(f)).forEach(c=>{
+  const L=c.n[0].toLocaleUpperCase("tr");if(L!==cur){cur=L;box.append(el("div","L",L))}
+  const r=el("div","it");const l=el("div");l.append(el("b",null,c.n),el("br"),el("small",null,H(c.d||"")));
+  const t=el("div");t.append(el("span","tag",KN[c.k]));topAb(c).forEach(([v,i])=>t.append(el("span","tag",AB[i]+" "+v)));l.append(t);r.append(l);
+  const right=el("div");const inT=team.some(x=>x.n===c.n);
+  const a=el("button",null,inT?"Seçili":"Ekle");a.disabled=inT||team.length>=5;a.onclick=()=>{team.push(c);renderTeam();renderList()};right.append(a);
+  if(c.u){const d=el("button","g","Sil");d.style.marginLeft="6px";d.onclick=()=>{st("custom",custom().filter(x=>x.n!==c.n));team=team.filter(x=>x.n!==c.n);renderTeam();renderList()};right.append(d)}
+  r.append(right);box.append(r)});
+ if(!box.children.length)box.append(el("div","it","Sonuç yok. Aşağıdan ekleyebilirsin."));
+}
+$("#q").oninput=renderList;
+
+$("#find").onclick=async()=>{
+ const m=$("#amsg"),box=$("#cands");m.textContent="";box.textContent="";
+ const q=$("#an").value.trim();if(q.length<2){m.textContent="Bir ad yaz.";return}
+ try{const j=await (await fetch("/api/search?q="+encodeURIComponent(q))).json();
+  if(!j.length){m.textContent="Sonuç bulunamadı.";return}
+  j.forEach(x=>{const b=el("button","g",x.label+(x.description?" — "+x.description:""));b.style.cssText="display:block;width:100%;text-align:left;margin:6px 0";b.onclick=()=>send(x.id,b);box.append(b)});
+ }catch(e){m.textContent="Arama şu an çalışmıyor."}
+};
+async function send(id,b){
+ const m=$("#amsg");b.disabled=true;
+ try{const r=await fetch("/api/submit",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id})});
+  const j=await r.json();m.textContent=j.message||"Olmadı.";
+  if(r.ok){$("#cands").textContent="";$("#an").value=""}else b.disabled=false;
+ }catch(e){m.textContent="Gönderilemedi.";b.disabled=false}
+}
+
+// Mistiklik: yan yana gelen karakterler ne kadar alakasız
+function pair(a,b){
+ const key=[a.n,b.n].sort().join("|");
+ return clamp((a.k!==b.k?25:0)+(a.o!==b.o?30:0)+Math.abs(a.e-b.e)*12+hash(key)%10,0,100);
+}
+const tier=d=>d<=30?0:d<=55?1:d<=75?2:3;
+function rngFrom(k){let a=hash(k)||1;return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
+function pickJob(rng){
+ let r=rng()*100,t=0;for(;t<3;t++){if(r<TW[t])break;r-=TW[t]}
+ const p=JOBS.filter(j=>tier(j.d)===t);return p[Math.floor(rng()*p.length)];
+}
+function bar(v,g){const b=el("div","bar");const i=el("i",g?"g2":"");i.style.width=v+"%";b.append(i);return b}
+
+$("#go").onclick=()=>{
+ const res=$("#res");res.textContent="";const rng=rngFrom(team.map(c=>c.n).sort().join("|"));const job=pickJob(rng);
+ const ps=[];for(let a=0;a<5;a++)for(let b=a+1;b<5;b++)ps.push({a:team[a],b:team[b],v:pair(team[a],team[b])});
+ const mys=Math.round(ps.reduce((s,x)=>s+x.v,0)/ps.length);
+ const sc=job.t.map(i=>{const v=team.map(c=>c.a[i]);return Math.round(0.6*Math.max(...v)+0.4*v.reduce((a,b)=>a+b,0)/5)});
+ const js=sc.reduce((a,b)=>a+b,0)/sc.length;
+ const luck=rng()*20-10;
+ const ch=Math.round(clamp(50+(js-job.d)*0.6+(job.m?(mys-50)*0.1:0)+luck,5,95));
+ const j=el("div","job");j.append(el("b",null,H("İş: "+job.n)));if(job.x)j.append(el("div","mute",H(job.x)));
+ const meta=el("div");meta.append(el("span","tag",TIER[tier(job.d)]+" · zorluk "+job.d),el("span","tag",job.m?"mistik iş":"sıradan iş"));job.t.forEach((i,x)=>meta.append(el("span","tag",AB[i]+": ekip "+sc[x])));j.append(meta);
+ res.append(j,el("div","big","%"+ch),el("div",null,"Tamamlama ihtimali"),bar(ch,1),el("div","big",String(mys)),el("div",null,"Ekip mistikliği (0-100)"),bar(mys,0));
+ res.append(el("small",null,"Ekibin aranan yetenek ortalaması "+Math.round(js)+(job.m?", mistik iş etkisi "+((mys-50)*0.1).toFixed(1):"")+"."));
+ const u=el("div");u.style.marginTop="12px";u.append(el("b",null,"En tuhaf ikililer"));
+ ps.sort((x,y)=>y.v-x.v).slice(0,3).forEach(x=>u.append(el("div",null,"• "+x.a.n+" + "+x.b.n+": "+x.v)));res.append(u);extras({job,ch,mys,ps,rng},res);
+};
+
+// ---- 1. parça: ekip adı, hikâye, paylaşım, başarılar ----
+const ADJ=["Demir","Bilge","Gölge","Parlak","Gizemli"],NOUN=["Ekibi","Çetesi","Birliği","Kafilesi","Meclisi","Takımı","Sürüsü","Kardeşliği"];
+const MT=[[20,"Sıradan"],[40,"Biraz Tuhaf"],[60,"Tuhaf"],[80,"Çok Garip"],[101,"Efsanevi Kaos"]];
+const mtitle=m=>MT.find(q=>m<q[0])[1];
+const OPEN=["{star} öne çıktı ve ekip “{job}” işine atıldı.","Ekip “{job}” için yola çıktı; {ab} konusunda en çok {star} güveniliyordu.","“{job}” haberi gelince ekip toplandı, {star} ilk adımı attı.","Kimse beklemiyordu ama “{job}” işi bu ekibe düştü; {star} kolları sıvadı.","{star} haritayı açtı: sıradaki iş “{job}”."];
+const MID=["Yolda {a} ile {b} anlaşamadı ve işler biraz karıştı.","{a} ile {b} yan yana gelince ortam bir anda tuhaflaştı.","En tuhaf ikili {a} ile {b} birbirine bakıp ne yapacağını bilemedi.","{a} ile {b} aynı plana farklı çağlardan baktı, ekip bir an şaşırdı.","{a} ve {b} sohbete dalınca işe ara verildi."];
+const END=[["Sonunda her şey ters gitti; ekip bir daha dönmemeye yemin etti.","İş tam bir fiyasko oldu ama anlatacak komik bir hikâye kaldı.","Plan çöktü; en azından kimse yaralanmadı."],
+["Ekip işi bitiremedi ama dönüşte çok şey öğrendi.","Zar zor kaçıp kurtuldular, iş yarım kaldı.","Bu sefer olmadı ama ekip pes etmiyor."],
+["İş kıl payı tamamlandı, kimse nasıl olduğunu tam anlamadı.","Biraz şansla, biraz inatla iş bitti.","Ekip sonunda başardı ama alkışlar cılız kaldı."],
+["Ekip işi güzelce tamamladı ve herkes onları kutladı.","Her şey planlandığı gibi gitti, çaylar ekibe ait.","İş başarıyla bitti, tuhaflıklar bile işe yaradı."],
+["İş şaşırtıcı bir kolaylıkla bitti; efsaneler bu ekibi anlatacak.","Kusursuz bir görev: ekip ayrılırken alkış yağdı.","Böyle ekip az bulunur, iş adeta kendiliğinden bitti."]];
+const SP={"Hercule Poirot|Sherlock Holmes":"Dedektif kapışması: iki büyük zihin aynı ipucundan iki farklı sonuç çıkardı.","Thor|Zeus":"İki gök gürültüsü tanrısı şimşek yarıştırdı.","Iron Man|Nikola Tesla":"İki mucit birbirinin devresini kıskandı.","Gandalf|Merlin":"İki büyücü kimin asasının daha uzun olduğunu tartıştı.","Dracula|Frankenstein'ın Canavarı":"Gotik kardeşler gece yarısını birlikte karşıladı.","Keloğlan|Nasreddin Hoca":"Masal ile fıkra birbirine karıştı.","Cengiz Han|Napolyon":"İki fatih haritanın başında kavga etti.","Pikachu|Zeus":"Şimşek yarışını Pikachu kazandı, Zeus itiraz etti.","Batman|Sherlock Holmes":"Gece bekçisi ile gözlem ustası aynı ipucunda buluştu."};
+const has=(x,n)=>x.team.some(c=>c.n===n);
+const ACH=[["ilk","İlk Görev","İlk görevine çıktın.",x=>true],
+["y85","Altın Ekip","İhtimal %85 ve üstü.",x=>x.ch>=85],["d15","Kötü Talih","İhtimal %15 ve altı.",x=>x.ch<=15],
+["k85","Kaos Ustaları","Mistiklik 85 ve üstü.",x=>x.mys>=85],["u15","Uyumlu Ekip","Mistiklik 15 ve altı.",x=>x.mys<=15],
+["efs","Efsane Avcıları","Efsanevi bir işte %60 ve üstü.",x=>x.job.d>=76&&x.ch>=60],
+["wick","Baba Yaga’nın İzinde","Ekipte John Wick var.",x=>has(x,"John Wick")],["sah","Yılan Kraliçesi","Ekipte Şahmaran var.",x=>has(x,"Şahmaran")],
+["ded","Dedektif Kapışması","Sherlock ve Poirot aynı ekipte.",x=>has(x,"Sherlock Holmes")&&has(x,"Hercule Poirot")],
+["tan","Tanrılar Meclisi","Ekipte 3 mitolojik karakter var.",x=>x.team.filter(c=>c.k==="M").length>=3],
+["tar","Tarih Dersi","Ekibin tamamı tarihî kişilerden.",x=>x.team.every(c=>c.k==="T")],["kur","Masal Ekibi","Ekibin tamamı kurgusal.",x=>x.team.every(c=>c.k==="K")],
+["zam","Zaman Yolcuları","Dört farklı çağdan karakter.",x=>new Set(x.team.map(c=>c.e)).size>=4],
+["den","Deneme Tahtası","10 farklı ekip denedin.",(x,q)=>q.teams>=10],["kol","Koleksiyoncu","25 farklı karakter denedin.",(x,q)=>q.seen.length>=25]];
+const prof=()=>st("prof")||{xp:0,teams:[],seen:[],ach:[],last:"",streak:0};
+function renderAch(){
+ const P=prof(),b=$("#ach");b.textContent="";
+ b.append(el("div","mute","Seviye "+(Math.floor(P.xp/100)+1)+" · "+P.xp+" XP · seri "+P.streak+" gün · "+P.seen.length+"/"+all().length+" karakter denendi · "+P.teams.length+" farklı ekip"));
+ ACH.forEach(a=>{const d=el("div",null,H((P.ach.includes(a[0])?"🏆 ":"🔒 ")+a[1]+" — "+a[2]));if(!P.ach.includes(a[0]))d.style.opacity=".5";d.style.margin="6px 0";b.append(d)});
+}
+function extras(x,res){
+ const t=team,rng=x.rng,sig=t.map(c=>c.n).sort().join("|");
+ const topAb=[0,1,2,3,4].map(i=>[t.reduce((s,c)=>s+c.a[i],0),i]).sort((p,q)=>q[0]-p[0])[0][1];
+ const name=ADJ[topAb]+" "+NOUN[hash(sig)%NOUN.length],title=mtitle(x.mys);
+ const ti=x.ch<20?0:x.ch<40?1:x.ch<60?2:x.ch<80?3:4;
+ const star=t.map(c=>[x.job.t.reduce((s,i)=>s+c.a[i],0),c]).sort((p,q)=>q[0]-p[0])[0][1],w=x.ps[0];
+ const pick=a=>a[Math.floor(rng()*a.length)];
+ const fill=q=>q.replace(/\{star\}/g,star.n).replace(/\{job\}/g,x.job.n).replace(/\{ab\}/g,AB[x.job.t[0]]).replace(/\{a\}/g,w.a.n).replace(/\{b\}/g,w.b.n);
+ const story=[pick(OPEN),pick(MID),pick(END[ti])].map(fill).join(" ");
+ const rar=x.ch>=90||x.ch<=10||x.mys>=90?"Efsanevi":x.ch>=80||x.ch<=20||x.mys>=80?"Nadir":x.ch>=65||x.ch<=35||x.mys>=65?"Seyrek":"Yaygın";
+ const head=el("div");head.append(el("div","big","“"+name+"”"),el("div",null,title+" ekip"),el("span","tag","Sonuç nadirliği: "+rar));
+ head.style.marginBottom="12px";res.prepend(head);
+ res.append(el("p",null,H(story)));
+ const names=t.map(c=>c.n);let sp="";
+ Object.keys(SP).forEach(k=>{const[a,b]=k.split("|");if(names.includes(a)&&names.includes(b))sp+=SP[k]+" "});
+ if(sp)res.append(el("p","mute",H("✨ Özel ikili: "+sp.trim())));
+ const P=prof(),isNew=!P.teams.includes(sig);
+ if(isNew){P.teams.push(sig);P.teams=P.teams.slice(-300);P.xp+=10;t.forEach(c=>{if(!P.seen.includes(c.n))P.seen.push(c.n)})}
+ const td=new Date().toISOString().slice(0,10);
+ if(P.last!==td){const y=new Date(Date.now()-864e5).toISOString().slice(0,10);P.streak=P.last===y?P.streak+1:1;P.last=td}
+ const ctx={...x,team:t},q={teams:P.teams.length,seen:P.seen};
+ const got=ACH.filter(a=>!P.ach.includes(a[0])&&a[3](ctx,q));
+ got.forEach(a=>{P.ach.push(a[0]);P.xp+=25});st("prof",P);
+ got.forEach(a=>res.append(el("div","tag",H("🏆 Yeni başarı: "+a[1]))));
+ const text="🔮 Mistik Ekip\n“"+name+"” ("+title+") “"+H(x.job.n)+"” işinde %"+x.ch+" ihtimalle yola çıktı!\nMistiklik: "+x.mys+". Sen de dene: "+location.href.split("#")[0];
+ const sb=el("button",null,"Sonucu paylaş");sb.style.marginTop="10px";const out=el("div","mute");
+ sb.onclick=async()=>{try{if(navigator.share){await navigator.share({text});return}}catch(e){return}
+  try{await navigator.clipboard.writeText(text);out.textContent="Kopyalandı, yapıştırıp paylaşabilirsin."}catch(e){out.textContent=text}};
+ res.append(sb,out);renderAch();
+}
+
+renderAch();
+fetch("/api/characters").then(r=>r.json()).then(x=>{if(Array.isArray(x)){REMOTE=x;renderList()}}).catch(()=>{});
+renderTeam();renderList();
+</script>
+</body>
+</html>
